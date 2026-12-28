@@ -1,0 +1,211 @@
+
+.chit-plans-section {
+  padding: 80px 6%;
+  background: #f7f8fc;
+  font-family: Arial, sans-serif;
+}
+
+.chit-plans-heading {
+  text-align: center;
+  max-width: 700px;
+  margin: 0 auto 45px;
+}
+
+.chit-plans-heading span {
+  color: #d49a20;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.chit-plans-heading h1 {
+  font-size: 38px;
+  color: #10213a;
+  margin: 15px 0;
+}
+
+.chit-plans-heading h1 strong {
+  color: #dcae37;
+}
+
+.chit-plans-heading p {
+  color: #687386;
+  line-height: 1.7;
+}
+
+.chit-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  max-width: 1250px;
+  margin: auto;
+}
+
+.chit-plan-card {
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  transition: 0.3s;
+}
+
+.chit-plan-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+.chit-plan-image {
+  height: 320px;
+  position: relative;
+  overflow: hidden;
+  background: #eee;
+}
+
+.chit-plan-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chit-plan-tag {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: #e8b943;
+  color: #10213a;
+  padding: 9px 15px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.chit-plan-content {
+  padding: 25px;
+}
+
+.chit-plan-content h2 {
+  color: #10213a;
+  font-size: 20px;
+}
+
+.chit-plan-content h1 {
+  color: #d5a42f;
+  font-size: 30px;
+  margin: 15px 0;
+}
+
+.chit-plan-info {
+  border-top: 1px solid #eee;
+  margin-top: 15px;
+}
+
+.chit-plan-info p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
+
+.chit-plan-info span {
+  color: #687386;
+}
+
+.chit-plan-info strong {
+  color: #10213a;
+}
+
+.chit-plan-content button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  background: #10213a;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.chit-plan-content button:hover {
+  background: #d5a42f;
+  color: #10213a;
+}
+
+.chit-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  z-index: 3000;
+}
+
+.chit-modal-content {
+  background: white;
+  width: 100%;
+  max-width: 450px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+  position: relative;
+}
+
+.chit-modal-content img {
+  width: 100%;
+  max-height: 350px;
+  object-fit: contain;
+}
+
+.chit-modal-content h3 {
+  color: #d5a42f;
+  font-size: 25px;
+}
+
+.chit-close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.chit-modal-content > button:last-child {
+  background: #10213a;
+  color: white;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .chit-plans-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .chit-plans-section {
+    padding: 50px 15px;
+  }
+
+  .chit-plans-heading h1 {
+    font-size: 27px;
+  }
+
+  .chit-plans-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chit-plan-image {
+    height: 350px;
+  }
+}

@@ -1,0 +1,160 @@
+
+.reports-page {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+.reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.reports-header h1 {
+  font-size: 27px;
+  margin-bottom: 7px;
+}
+
+.reports-header p {
+  color: #64748b;
+}
+
+.reports-header select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.report-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000010;
+  border-left: 4px solid #2563eb;
+}
+
+.report-card h3 {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.report-card h2 {
+  margin: 15px 0;
+  color: #172554;
+  font-size: 25px;
+}
+
+.report-card p {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.report-chart,
+.report-table {
+  background: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #00000010;
+}
+
+.report-chart h2,
+.report-table h2 {
+  margin-bottom: 25px;
+}
+
+.chart-bars {
+  height: 250px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.bar {
+  width: 55px;
+  background: linear-gradient(#60a5fa, #2563eb);
+  border-radius: 7px 7px 0 0;
+}
+
+.bar-value {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.chart-column p {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.report-table {
+  overflow-x: auto;
+}
+
+.report-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.report-table th,
+.report-table td {
+  padding: 15px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.report-table th {
+  background: #f1f5f9;
+}
+
+.paid,
+.pending {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.paid {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+@media (max-width: 900px) {
+  .report-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .reports-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-cards {
+    grid-template-columns: 1fr;
+  }
+}

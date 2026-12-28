@@ -1,0 +1,189 @@
+.extra-page {
+  padding: 30px;
+  margin-left: 250px;
+  min-height: 100vh;
+  background: #f4f6fb;
+  font-family: Arial, sans-serif;
+}
+
+.extra-page h2 {
+  color: #252b42;
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.extra-page > p {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.extra-form {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.extra-form input,
+.extra-form select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  outline: none;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+.extra-form input:focus,
+.extra-form select:focus {
+  border-color: #e85a18;
+}
+
+.extra-form button,
+.extra-page button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 7px;
+  background: #e85a18;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.extra-form button:hover,
+.extra-page button:hover {
+  background: #c9470c;
+}
+
+.extra-table {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.extra-table h3 {
+  color: #252b42;
+  margin-bottom: 20px;
+}
+
+.extra-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.extra-table th,
+.extra-table td {
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+  font-size: 14px;
+}
+
+.extra-table th {
+  background: #fff4ed;
+  color: #333;
+}
+
+.status-success,
+.status-pending,
+.status-danger {
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.status-success {
+  background: #d9f8e5;
+  color: #16834a;
+}
+
+.status-pending {
+  background: #fff0c9;
+  color: #a66a00;
+}
+
+.status-danger {
+  background: #ffe0e0;
+  color: #d32f2f;
+}
+
+.extra-page button.delete-btn {
+  background: #dc3545;
+  margin-left: 5px;
+}
+
+.extra-page button.delete-btn:hover {
+  background: #b52a37;
+}
+
+.notification-list {
+  display: grid;
+  gap: 15px;
+}
+
+.notification-card {
+  background: white;
+  padding: 22px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-left: 5px solid #e85a18;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.notification-card.read {
+  border-left-color: #aaa;
+  opacity: 0.8;
+}
+
+.notification-card h3 {
+  margin: 0 0 8px;
+  color: #252b42;
+}
+
+.notification-card p {
+  margin: 0 0 8px;
+  color: #666;
+}
+
+.notification-card small {
+  color: #999;
+}
+
+.notification-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .extra-page {
+    margin-left: 0;
+    padding: 18px;
+  }
+
+  .extra-form {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .notification-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .extra-table {
+    padding: 15px;
+  }
+}

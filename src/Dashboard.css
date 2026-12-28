@@ -1,0 +1,136 @@
+/* DASHBOARD PAGE */
+
+.dashboard-page {
+  min-height: 100vh;
+  padding: 40px;
+  background: linear-gradient(135deg, #fffde0, #efffe9, #e3ffcf);
+  font-family: Arial, sans-serif;
+}
+
+/* HEADING */
+
+.dashboard-heading {
+  margin-bottom: 30px;
+}
+
+.dashboard-heading h1 {
+  color: #071cbd;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+/* DASHBOARD CARDS */
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.dashboard-card,
+.recent-enquiries {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  border: 1px solid #d5edc9;
+  border-bottom: 5px solid #ff9d00;
+  box-shadow: 0 5px 20px rgba(0, 60, 0, 0.08);
+  transition: 0.3s;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(0, 60, 0, 0.15);
+}
+
+.dashboard-card h2 {
+  color: #071cbd;
+  font-size: 32px;
+  margin-top: 10px;
+}
+
+.dashboard-card p {
+  color: #287500;
+}
+
+/* CARD ICON */
+
+.card-icon {
+  font-size: 25px;
+  margin-bottom: 12px;
+}
+
+/* DASHBOARD TABLE */
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.dashboard-table th {
+  background: #071cbd;
+  color: #ffdf00;
+  padding: 15px;
+  text-align: left;
+}
+
+.dashboard-table td {
+  padding: 15px;
+  border-bottom: 1px solid #e4f1d9;
+  color: #36552a;
+}
+
+.dashboard-table tbody tr:hover {
+  background: #f0ffe5;
+}
+
+.dashboard-table-wrapper {
+  overflow-x: auto;
+}
+
+/* STATUS */
+
+.dashboard-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pending {
+  background: #fff1d6;
+  color: #b77900;
+}
+
+.contacted {
+  background: #e1efff;
+  color: #1764a5;
+}
+
+.completed {
+  background: #dcffd5;
+  color: #087500;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .dashboard-page {
+    padding: 20px 12px;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-heading h1 {
+    font-size: 24px;
+  }
+
+  .dashboard-card,
+  .recent-enquiries {
+    padding: 18px;
+  }
+}
