@@ -1,5 +1,6 @@
 
-import React, { useEffect, useState } from "react";
+
+import React, { useState } from "react";
 import "./Profile.css";
 import kaveryLogo from "./images/logo.png";
 
@@ -14,25 +15,57 @@ function Profile() {
     description: "Your Trusted Financial Partner",
   };
 
-  const [profile, setProfile] = useState(defaultProfile);
-  const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    const savedProfile = localStorage.getItem("chitProfile");
-
-    if (savedProfile) {
-      setProfile(JSON.parse(savedProfile));
+  // GET PROFILE FROM LOCAL STORAGE
+  const [profile, setProfile] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("profile");
+      return savedData
+        ? { ...defaultProfile, ...JSON.parse(savedData) }
+        : defaultProfile;
+    } catch (error) {
+      return defaultProfile;
     }
-  }, []);
+  });
 
+  const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // INPUT CHANGE
   const handleChange = (e) => {
     setProfile({
       ...profile,
       [e.target.name]: e.target.value,
     });
+
     setSaved(false);
   };
 
+  // SAVE PROFILE IN LOCAL STORAGE
+  const saveProfile = (profileData) => {
+    setLoading(true);
+
+    try {
+      localStorage.setItem(
+        "profile",
+        JSON.stringify(profileData)
+      );
+
+      setProfile(profileData);
+      setSaved(true);
+
+      return true;
+
+    } catch (error) {
+      console.error("Error saving profile:", error);
+      alert("Unable to save profile. Please try again.");
+      return false;
+
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // SAVE BUTTON
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -41,19 +74,21 @@ function Profile() {
       return;
     }
 
-    localStorage.setItem("chitProfile", JSON.stringify(profile));
-    setSaved(true);
-    alert("Profile updated successfully!");
+    const success = saveProfile(profile);
+
+    if (success) {
+      alert("Profile updated successfully!");
+    }
   };
 
+  // RESET PROFILE
   const resetProfile = () => {
     if (window.confirm("Reset profile details?")) {
-      setProfile(defaultProfile);
-      localStorage.setItem(
-        "chitProfile",
-        JSON.stringify(defaultProfile)
-      );
-      setSaved(true);
+      const success = saveProfile(defaultProfile);
+
+      if (success) {
+        alert("Profile reset successfully!");
+      }
     }
   };
 
@@ -207,14 +242,19 @@ function Profile() {
 
             <div className="profile-actions">
 
-              <button type="submit" className="profile-save">
-                💾 Save Changes
+              <button
+                type="submit"
+                className="profile-save"
+                disabled={loading}
+              >
+                {loading ? "Saving..." : "💾 Save Changes"}
               </button>
 
               <button
                 type="button"
                 className="profile-reset"
                 onClick={resetProfile}
+                disabled={loading}
               >
                 Reset
               </button>
@@ -236,3 +276,4 @@ function Profile() {
 }
 
 export default Profile;
+

@@ -3,24 +3,16 @@ import React, { useState } from "react";
 import "./ChitsGroups.css";
 
 function ChitsGroups() {
-  const [groups, setGroups] = useState([
-    {
-      id: 1,
-      name: "Gold Chit",
-      amount: 5000,
-      members: 20,
-      duration: 20,
-      date: "2026-01-01"
-    },
-    {
-      id: 2,
-      name: "Silver Chit",
-      amount: 3000,
-      members: 15,
-      duration: 15,
-      date: "2026-02-01"
+
+  // Load groups from localStorage
+  const [groups, setGroups] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("chitGroups");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
     }
-  ]);
+  });
 
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -34,6 +26,13 @@ function ChitsGroups() {
     date: ""
   });
 
+  // Save groups in localStorage
+  const saveGroups = (data) => {
+    localStorage.setItem("chitGroups", JSON.stringify(data));
+    setGroups(data);
+  };
+
+  // Input Change
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -41,27 +40,8 @@ function ChitsGroups() {
     });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (editId) {
-      setGroups(
-        groups.map((group) =>
-          group.id === editId
-            ? { ...formData, id: editId }
-            : group
-        )
-      );
-    } else {
-      setGroups([
-        ...groups,
-        {
-          ...formData,
-          id: Date.now()
-        }
-      ]);
-    }
-
+  // Reset Form
+  const resetForm = () => {
     setFormData({
       name: "",
       amount: "",
@@ -74,12 +54,54 @@ function ChitsGroups() {
     setShowForm(false);
   };
 
+  // Add / Update Group
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const groupData = {
+      ...formData,
+      amount: Number(formData.amount),
+      members: Number(formData.members),
+      duration: Number(formData.duration)
+    };
+
+    if (editId !== null) {
+
+      const updatedData = groups.map(group =>
+        group.id === editId
+          ? { ...group, ...groupData }
+          : group
+      );
+
+      saveGroups(updatedData);
+
+      alert("Chit group updated successfully!");
+
+    } else {
+
+      const newGroup = {
+        id: Date.now(),
+        ...groupData
+      };
+
+      const updatedData = [...groups, newGroup];
+
+      saveGroups(updatedData);
+
+      alert("Chit group added successfully!");
+    }
+
+    resetForm();
+  };
+
+  // Edit Group
   const handleEdit = (group) => {
+
     setFormData({
       name: group.name,
-      amount: group.amount,
-      members: group.members,
-      duration: group.duration,
+      amount: String(group.amount),
+      members: String(group.members),
+      duration: String(group.duration),
       date: group.date
     });
 
@@ -87,20 +109,43 @@ function ChitsGroups() {
     setShowForm(true);
   };
 
+  // Delete Group
   const handleDelete = (id) => {
+
     if (window.confirm("Delete this chit group?")) {
-      setGroups(groups.filter((group) => group.id !== id));
+
+      const updatedData = groups.filter(
+        group => group.id !== id
+      );
+
+      saveGroups(updatedData);
+
+      alert("Chit group deleted successfully!");
     }
   };
 
+  // Search Groups
   const filteredGroups = groups.filter((group) =>
     group.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  // Summary Calculations
+  const totalMembers = groups.reduce(
+    (total, group) => total + Number(group.members),
+    0
+  );
+
+  const totalMonthlyValue = groups.reduce(
+    (total, group) =>
+      total + Number(group.amount) * Number(group.members),
+    0
   );
 
   return (
     <div className="chit-groups">
 
       <div className="chit-header">
+
         <div>
           <h1>Chit Group Management</h1>
           <p>Manage all your chit schemes</p>
@@ -108,6 +153,7 @@ function ChitsGroups() {
 
         <button onClick={() => {
           setEditId(null);
+
           setFormData({
             name: "",
             amount: "",
@@ -115,13 +161,16 @@ function ChitsGroups() {
             duration: "",
             date: ""
           });
+
           setShowForm(true);
         }}>
           + Add New Group
         </button>
+
       </div>
 
       <div className="group-summary">
+
         <div>
           <h3>Total Groups</h3>
           <h2>{groups.length}</h2>
@@ -129,23 +178,16 @@ function ChitsGroups() {
 
         <div>
           <h3>Total Members</h3>
-          <h2>
-            {groups.reduce(
-              (total, group) => total + Number(group.members), 0
-            )}
-          </h2>
+          <h2>{totalMembers}</h2>
         </div>
 
         <div>
           <h3>Total Monthly Value</h3>
           <h2>
-            ₹{groups.reduce(
-              (total, group) =>
-                total + Number(group.amount) * Number(group.members),
-              0
-            ).toLocaleString("en-IN")}
+            ₹{totalMonthlyValue.toLocaleString("en-IN")}
           </h2>
         </div>
+
       </div>
 
       <input
@@ -157,9 +199,15 @@ function ChitsGroups() {
       />
 
       {showForm && (
-        <form className="group-form" onSubmit={handleSubmit}>
 
-          <h2>{editId ? "Edit Group" : "Add New Group"}</h2>
+        <form
+          className="group-form"
+          onSubmit={handleSubmit}
+        >
+
+          <h2>
+            {editId !== null ? "Edit Group" : "Add New Group"}
+          </h2>
 
           <div className="group-form-grid">
 
@@ -213,28 +261,30 @@ function ChitsGroups() {
           </div>
 
           <div className="group-form-buttons">
+
             <button type="submit">
-              {editId ? "Update Group" : "Save Group"}
+              {editId !== null ? "Update Group" : "Save Group"}
             </button>
 
             <button
               type="button"
-              onClick={() => {
-                setShowForm(false);
-                setEditId(null);
-              }}
+              onClick={resetForm}
             >
               Cancel
             </button>
+
           </div>
 
         </form>
+
       )}
 
       <div className="group-table">
+
         <h2>All Chit Groups</h2>
 
         <table>
+
           <thead>
             <tr>
               <th>Group Name</th>
@@ -247,14 +297,25 @@ function ChitsGroups() {
           </thead>
 
           <tbody>
+
             {filteredGroups.map((group) => (
+
               <tr key={group.id}>
+
                 <td>{group.name}</td>
-                <td>₹{Number(group.amount).toLocaleString("en-IN")}</td>
-                <td>{group.members}</td>
-                <td>{group.duration} Months</td>
-                <td>{group.date}</td>
+
                 <td>
+                  ₹{Number(group.amount).toLocaleString("en-IN")}
+                </td>
+
+                <td>{group.members}</td>
+
+                <td>{group.duration} Months</td>
+
+                <td>{group.date}</td>
+
+                <td>
+
                   <button
                     className="group-edit"
                     onClick={() => handleEdit(group)}
@@ -268,17 +329,25 @@ function ChitsGroups() {
                   >
                     Delete
                   </button>
+
                 </td>
+
               </tr>
+
             ))}
 
             {filteredGroups.length === 0 && (
+
               <tr>
                 <td colSpan="6">No chit groups found</td>
               </tr>
+
             )}
+
           </tbody>
+
         </table>
+
       </div>
 
     </div>

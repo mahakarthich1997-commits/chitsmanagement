@@ -2,30 +2,53 @@
 import React, { useState } from "react";
 
 function Enquiries() {
+
+  // Load enquiries from localStorage
   const [enquiries, setEnquiries] = useState(() => {
-    return JSON.parse(localStorage.getItem("chitEnquiries") || "[]");
+    try {
+      const savedData = localStorage.getItem("enquiries");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
+    }
   });
 
   const [search, setSearch] = useState("");
 
-  const updateStatus = (id, status) => {
-    const updated = enquiries.map((item) =>
-      item.id === id ? { ...item, status } : item
-    );
-
-    setEnquiries(updated);
-    localStorage.setItem("chitEnquiries", JSON.stringify(updated));
+  // Save enquiries in localStorage
+  const saveEnquiries = (data) => {
+    localStorage.setItem("enquiries", JSON.stringify(data));
+    setEnquiries(data);
   };
 
-  const deleteEnquiry = (id) => {
-    if (window.confirm("Delete this enquiry?")) {
-      const updated = enquiries.filter((item) => item.id !== id);
+  // Update enquiry status
+  const updateStatus = (id, status) => {
 
-      setEnquiries(updated);
-      localStorage.setItem("chitEnquiries", JSON.stringify(updated));
+    const updatedData = enquiries.map((item) =>
+      item.id === id
+        ? { ...item, status }
+        : item
+    );
+
+    saveEnquiries(updatedData);
+  };
+
+  // Delete enquiry
+  const deleteEnquiry = (id) => {
+
+    if (window.confirm("Delete this enquiry?")) {
+
+      const updatedData = enquiries.filter(
+        (item) => item.id !== id
+      );
+
+      saveEnquiries(updatedData);
+
+      alert("Enquiry deleted successfully!");
     }
   };
 
+  // Search enquiries
   const filteredEnquiries = enquiries.filter((item) =>
     item.name.toLowerCase().includes(search.toLowerCase()) ||
     item.phone.includes(search)
@@ -56,7 +79,9 @@ function Enquiries() {
       />
 
       <div className="enquiry-table-wrapper">
+
         <table className="enquiry-table">
+
           <thead>
             <tr>
               <th>Customer</th>
@@ -69,9 +94,13 @@ function Enquiries() {
           </thead>
 
           <tbody>
+
             {filteredEnquiries.length > 0 ? (
+
               filteredEnquiries.map((item) => (
+
                 <tr key={item.id}>
+
                   <td>
                     <strong>{item.name}</strong>
                     <small>{item.message}</small>
@@ -103,17 +132,25 @@ function Enquiries() {
                       Delete
                     </button>
                   </td>
+
                 </tr>
+
               ))
+
             ) : (
+
               <tr>
                 <td colSpan="6" className="no-enquiries">
                   No enquiries found
                 </td>
               </tr>
+
             )}
+
           </tbody>
+
         </table>
+
       </div>
 
     </section>

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./Settings.css";
 
 function Settings() {
@@ -14,20 +14,22 @@ function Settings() {
     paymentNotifications: true,
   };
 
-  const [settings, setSettings] = useState(defaultSettings);
+  // GET SETTINGS FROM LOCAL STORAGE
+  const [settings, setSettings] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("settings");
+
+      return savedData
+        ? { ...defaultSettings, ...JSON.parse(savedData) }
+        : defaultSettings;
+    } catch (error) {
+      return defaultSettings;
+    }
+  });
+
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    const storedSettings = localStorage.getItem("chitSettings");
-
-    if (storedSettings) {
-      setSettings({
-        ...defaultSettings,
-        ...JSON.parse(storedSettings),
-      });
-    }
-  }, []);
-
+  // HANDLE CHANGE
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -39,6 +41,7 @@ function Settings() {
     setSaved(false);
   };
 
+  // SAVE SETTINGS
   const saveSettings = (e) => {
     e.preventDefault();
 
@@ -47,19 +50,26 @@ function Settings() {
       return;
     }
 
-    localStorage.setItem("chitSettings", JSON.stringify(settings));
-    setSaved(true);
-    alert("Settings saved successfully!");
+    try {
+      localStorage.setItem("settings", JSON.stringify(settings));
+
+      setSaved(true);
+      alert("Settings saved successfully!");
+    } catch (error) {
+      console.error("Settings save error:", error);
+      alert("Unable to save settings. Please try again.");
+    }
   };
 
+  // RESET SETTINGS
   const resetSettings = () => {
     if (window.confirm("Reset all settings to default?")) {
+      localStorage.setItem("settings", JSON.stringify(defaultSettings));
+
       setSettings(defaultSettings);
-      localStorage.setItem(
-        "chitSettings",
-        JSON.stringify(defaultSettings)
-      );
       setSaved(true);
+
+      alert("Settings reset successfully!");
     }
   };
 

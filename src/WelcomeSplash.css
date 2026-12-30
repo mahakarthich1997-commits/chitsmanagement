@@ -1,0 +1,64 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 61, 50, 0.35);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.coin {
+  position: absolute;
+  top: -60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fff1b8, #d4a63f);
+  color: #6b4b00;
+  font-weight: bold;
+  animation: fall linear forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(110vh) rotate(360deg);
+  }
+}
+
+.splash-text {
+  position: relative;
+  text-align: center;
+  padding: 30px 40px;
+  background: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  animation: showText 0.8s ease 2s forwards;
+}
+
+.splash-text p {
+  margin: 0 0 8px;
+  letter-spacing: 4px;
+  font-weight: 600;
+  color: #13775a;
+}
+
+.splash-text h1 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 56px);
+  color: #0f3d32;
+}
+
+.splash-text h1 span {
+  color: #13775a;
+}
+
+@keyframes showText {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}

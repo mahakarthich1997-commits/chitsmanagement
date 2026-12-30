@@ -1,43 +1,52 @@
+
 import React, { useState } from "react";
 import "./ExtraModules.css";
 
 function Notifications() {
-  const [notifications, setNotifications] = useState([
-    {
-      id: 1,
-      title: "Payment Received",
-      message: "Arun Kumar paid ₹5,000.",
-      date: "2026-12-27",
-      read: false
-    },
-    {
-      id: 2,
-      title: "Payment Due",
-      message: "Karthick's payment is pending.",
-      date: "2026-12-27",
-      read: false
-    },
-    {
-      id: 3,
-      title: "New Customer",
-      message: "A new customer joined Gold Chit.",
-      date: "2026-12-26",
-      read: true
+  // GET NOTIFICATIONS FROM LOCAL STORAGE
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("notifications");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
     }
-  ]);
+  });
 
-  const markRead = (id) => {
-    setNotifications(
-      notifications.map((item) =>
-        item.id === id ? { ...item, read: true } : item
-      )
-    );
+  // SAVE NOTIFICATIONS
+  const saveNotifications = (data) => {
+    localStorage.setItem("notifications", JSON.stringify(data));
+    setNotifications(data);
   };
 
+  // MARK NOTIFICATION AS READ
+  const markRead = (id) => {
+    try {
+      const updatedNotifications = notifications.map((item) =>
+        item.id === id ? { ...item, read: true } : item
+      );
+
+      saveNotifications(updatedNotifications);
+    } catch (error) {
+      console.error("Error updating notification:", error);
+      alert("Unable to update notification");
+    }
+  };
+
+  // DELETE NOTIFICATION
   const deleteNotification = (id) => {
-    setNotifications(
-      notifications.filter((item) => item.id !== id)
-    );
+    if (window.confirm("Delete this notification?")) {
+      try {
+        const updatedNotifications = notifications.filter(
+          (item) => item.id !== id
+        );
+
+        saveNotifications(updatedNotifications);
+      } catch (error) {
+        console.error("Error deleting notification:", error);
+        alert("Unable to delete notification");
+      }
+    }
   };
 
   const unreadCount = notifications.filter(
@@ -50,37 +59,43 @@ function Notifications() {
       <p>You have {unreadCount} unread notifications.</p>
 
       <div className="notification-list">
-        {notifications.map((item) => (
-          <div
-            className={`notification-card ${item.read ? "read" : "unread"}`}
-            key={item.id}
-          >
-            <div>
-              <h3>{item.title}</h3>
-              <p>{item.message}</p>
-              <small>{item.date}</small>
-            </div>
 
-            <div className="notification-actions">
-              {!item.read && (
-                <button onClick={() => markRead(item.id)}>
-                  Mark Read
+        {notifications.length > 0 ? (
+          notifications.map((item) => (
+            <div
+              className={`notification-card ${
+                item.read ? "read" : "unread"
+              }`}
+              key={item.id}
+            >
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.message}</p>
+                <small>{item.date}</small>
+              </div>
+
+              <div className="notification-actions">
+
+                {!item.read && (
+                  <button onClick={() => markRead(item.id)}>
+                    Mark Read
+                  </button>
+                )}
+
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteNotification(item.id)}
+                >
+                  Delete
                 </button>
-              )}
 
-              <button
-                className="delete-btn"
-                onClick={() => deleteNotification(item.id)}
-              >
-                Delete
-              </button>
+              </div>
             </div>
-          </div>
-        ))}
-
-        {notifications.length === 0 && (
+          ))
+        ) : (
           <p>No notifications available.</p>
         )}
+
       </div>
     </div>
   );

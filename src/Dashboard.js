@@ -5,9 +5,15 @@ import "./Dashboard.css";
 
 function Dashboard() {
   const [enquiries] = useState(() => {
-    return JSON.parse(localStorage.getItem("chitEnquiries") || "[]");
+    try {
+      const savedData = localStorage.getItem("enquiries");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
+    }
   });
 
+  // Calculate statistics
   const pending = enquiries.filter(
     (item) => item.status === "Pending"
   ).length;
@@ -24,7 +30,9 @@ function Dashboard() {
     enquiries.map((item) => item.phone)
   ).size;
 
-  const recentEnquiries = [...enquiries].reverse().slice(0, 5);
+  const recentEnquiries = [...enquiries]
+    .reverse()
+    .slice(0, 5);
 
   return (
     <div className="dashboard-page">
@@ -114,7 +122,9 @@ function Dashboard() {
                     <td>{item.plan}</td>
                     <td>{item.date}</td>
                     <td>
-                      <span className={`dashboard-status ${item.status?.toLowerCase()}`}>
+                      <span
+                        className={`dashboard-status ${item.status?.toLowerCase()}`}
+                      >
                         {item.status}
                       </span>
                     </td>

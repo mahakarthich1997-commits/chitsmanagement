@@ -9,6 +9,8 @@ function Enquiry() {
     message: ""
   });
 
+  const [loading, setLoading] = useState(false);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -16,6 +18,7 @@ function Enquiry() {
     });
   };
 
+  // LOCAL STORAGE - Submit enquiry
   const handleSubmit = (e) => {
     e.preventDefault();
 
@@ -24,30 +27,45 @@ function Enquiry() {
       return;
     }
 
-    const oldEnquiries = JSON.parse(
-      localStorage.getItem("chitEnquiries") || "[]"
-    );
+    setLoading(true);
 
     const newEnquiry = {
       id: Date.now(),
       ...formData,
       status: "Pending",
-      date: new Date().toLocaleDateString()
+      date: new Date().toLocaleDateString("en-GB")
     };
 
-    localStorage.setItem(
-      "chitEnquiries",
-      JSON.stringify([...oldEnquiries, newEnquiry])
-    );
+    try {
+      const savedEnquiries = JSON.parse(
+        localStorage.getItem("enquiries") || "[]"
+      );
 
-    alert("Your enquiry submitted successfully!");
+      const updatedEnquiries = [
+        ...savedEnquiries,
+        newEnquiry
+      ];
 
-    setFormData({
-      name: "",
-      phone: "",
-      plan: "",
-      message: ""
-    });
+      localStorage.setItem(
+        "enquiries",
+        JSON.stringify(updatedEnquiries)
+      );
+
+      alert("Your enquiry submitted successfully!");
+
+      setFormData({
+        name: "",
+        phone: "",
+        plan: "",
+        message: ""
+      });
+
+    } catch (error) {
+      console.error("Enquiry submission error:", error);
+      alert("Unable to submit enquiry. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -112,8 +130,12 @@ function Enquiry() {
           ></textarea>
         </div>
 
-        <button type="submit" className="enquiry-submit">
-          Submit Enquiry →
+        <button
+          type="submit"
+          className="enquiry-submit"
+          disabled={loading}
+        >
+          {loading ? "Submitting..." : "Submit Enquiry →"}
         </button>
 
       </form>
@@ -122,3 +144,4 @@ function Enquiry() {
 }
 
 export default Enquiry;
+

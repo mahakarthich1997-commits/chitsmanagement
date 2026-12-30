@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import "./ExtraModules.css";
 
@@ -10,8 +11,23 @@ function Receipts() {
     receiptNo: ""
   });
 
-  const [receipts, setReceipts] = useState([]);
+  // GET RECEIPTS FROM LOCAL STORAGE
+  const [receipts, setReceipts] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("receipts");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
+    }
+  });
 
+  // SAVE RECEIPTS
+  const saveReceipts = (data) => {
+    localStorage.setItem("receipts", JSON.stringify(data));
+    setReceipts(data);
+  };
+
+  // GENERATE RECEIPT
   const generateReceipt = (e) => {
     e.preventDefault();
 
@@ -20,23 +36,35 @@ function Receipts() {
       return;
     }
 
-    const newReceipt = {
-      ...receipt,
-      receiptNo: "REC" + Date.now().toString().slice(-6),
-      amount: Number(receipt.amount)
-    };
+    try {
+      const newReceipt = {
+        ...receipt,
+        id: Date.now(),
+        receiptNo: "REC" + Date.now().toString().slice(-6),
+        amount: Number(receipt.amount)
+      };
 
-    setReceipts([...receipts, newReceipt]);
+      const updatedReceipts = [...receipts, newReceipt];
 
-    setReceipt({
-      customer: "",
-      amount: "",
-      date: "",
-      method: "Cash",
-      receiptNo: ""
-    });
+      saveReceipts(updatedReceipts);
+
+      setReceipt({
+        customer: "",
+        amount: "",
+        date: "",
+        method: "Cash",
+        receiptNo: ""
+      });
+
+      alert("Receipt generated successfully!");
+
+    } catch (error) {
+      console.error("Error generating receipt:", error);
+      alert("Unable to generate receipt");
+    }
   };
 
+  // PRINT RECEIPT
   const printReceipt = (item) => {
     const printWindow = window.open("", "_blank");
 
@@ -50,24 +78,43 @@ function Receipts() {
         <head>
           <title>Payment Receipt</title>
           <style>
-            body { font-family: Arial; padding: 30px; }
-            .receipt { border: 2px solid #333; padding: 25px; max-width: 450px; margin: auto; }
-            h2 { text-align: center; }
-            p { margin: 18px 0; }
+            body {
+              font-family: Arial;
+              padding: 30px;
+            }
+
+            .receipt {
+              border: 2px solid #333;
+              padding: 25px;
+              max-width: 450px;
+              margin: auto;
+            }
+
+            h2 {
+              text-align: center;
+            }
+
+            p {
+              margin: 18px 0;
+            }
           </style>
         </head>
+
         <body>
           <div class="receipt">
             <h2>Chit Fund Payment Receipt</h2>
             <hr/>
+
             <p>Receipt No: ${item.receiptNo}</p>
             <p>Customer: ${item.customer}</p>
-            <p>Amount: ₹${item.amount.toLocaleString("en-IN")}</p>
+            <p>Amount: ₹${Number(item.amount).toLocaleString("en-IN")}</p>
             <p>Date: ${item.date}</p>
             <p>Payment Method: ${item.method}</p>
+
             <hr/>
             <h3>Payment Received Successfully</h3>
           </div>
+
           <script>
             window.onload = function() {
               window.print();
@@ -89,25 +136,37 @@ function Receipts() {
         <input
           placeholder="Customer Name"
           value={receipt.customer}
-          onChange={(e) => setReceipt({ ...receipt, customer: e.target.value })}
+          onChange={(e) =>
+            setReceipt({ ...receipt, customer: e.target.value })
+          }
+          required
         />
 
         <input
           type="number"
           placeholder="Amount"
           value={receipt.amount}
-          onChange={(e) => setReceipt({ ...receipt, amount: e.target.value })}
+          onChange={(e) =>
+            setReceipt({ ...receipt, amount: e.target.value })
+          }
+          min="1"
+          required
         />
 
         <input
           type="date"
           value={receipt.date}
-          onChange={(e) => setReceipt({ ...receipt, date: e.target.value })}
+          onChange={(e) =>
+            setReceipt({ ...receipt, date: e.target.value })
+          }
+          required
         />
 
         <select
           value={receipt.method}
-          onChange={(e) => setReceipt({ ...receipt, method: e.target.value })}
+          onChange={(e) =>
+            setReceipt({ ...receipt, method: e.target.value })
+          }
         >
           <option>Cash</option>
           <option>UPI</option>
@@ -134,18 +193,28 @@ function Receipts() {
           </thead>
 
           <tbody>
-            {receipts.map((item) => (
-              <tr key={item.receiptNo}>
-                <td>{item.receiptNo}</td>
-                <td>{item.customer}</td>
-                <td>₹{item.amount.toLocaleString("en-IN")}</td>
-                <td>{item.date}</td>
-                <td>{item.method}</td>
-                <td>
-                  <button onClick={() => printReceipt(item)}>Print</button>
-                </td>
+            {receipts.length > 0 ? (
+              receipts.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.receiptNo}</td>
+                  <td>{item.customer}</td>
+                  <td>
+                    ₹{Number(item.amount).toLocaleString("en-IN")}
+                  </td>
+                  <td>{item.date}</td>
+                  <td>{item.method}</td>
+                  <td>
+                    <button onClick={() => printReceipt(item)}>
+                      Print
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6">No receipts found</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

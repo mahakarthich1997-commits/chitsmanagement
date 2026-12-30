@@ -1,4 +1,5 @@
 
+
 import React, { useState } from "react";
 import "./ChitPlans.css";
 import image2Lakh from "./images/2lkh.jpg";
@@ -8,35 +9,30 @@ import image10Lakh from "./images/1lkh.jpg";
 function ChitPlans() {
   const [selectedPlan, setSelectedPlan] = useState(null);
 
-  const plans = [
-    {
-      id: 1,
-      amount: "₹2,00,000",
-      months: "20 Months",
-      members: "20 Members",
-      installment: "₹10,000",
-      image: image2Lakh,
-      title: "Smart Savings Plan"
-    },
-    {
-      id: 2,
-      amount: "₹5,00,000",
-      months: "20 Months",
-      members: "20 Members",
-      installment: "₹25,000",
-      image: image5Lakh,
-      title: "Premium Savings Plan"
-    },
-    {
-      id: 3,
-      amount: "₹10,00,000",
-      months: "20 Months",
-      members: "20 Members",
-      installment: "₹50,000",
-      image: image10Lakh,
-      title: "Gold Savings Plan"
+  // Match plans with existing images
+  const planImages = {
+    1: image2Lakh,
+    2: image5Lakh,
+    3: image10Lakh
+  };
+
+  // GET DATA FROM LOCAL STORAGE
+  const [plans] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("chitPlans");
+
+      const data = savedData ? JSON.parse(savedData) : [];
+
+      return data.map((plan) => ({
+        ...plan,
+        image: planImages[plan.id] || image2Lakh
+      }));
+
+    } catch (error) {
+      console.error("Error loading chit plans:", error);
+      return [];
     }
-  ];
+  });
 
   return (
     <section className="chit-plans-section">
@@ -52,50 +48,56 @@ function ChitPlans() {
 
       <div className="chit-plans-grid">
 
-        {plans.map((plan) => (
-          <div className="chit-plan-card" key={plan.id}>
+        {plans.length > 0 ? (
+          plans.map((plan) => (
+            <div className="chit-plan-card" key={plan.id}>
 
-            <div className="chit-plan-image">
-              <img src={plan.image} alt={plan.title} />
-              <span className="chit-plan-tag">
-                {plan.months}
-              </span>
-            </div>
-
-            <div className="chit-plan-content">
-
-              <h2>{plan.title}</h2>
-
-              <h1>{plan.amount}</h1>
-
-              <div className="chit-plan-info">
-                <p>
-                  <span>Monthly Installment</span>
-                  <strong>{plan.installment}</strong>
-                </p>
-
-                <p>
-                  <span>Duration</span>
-                  <strong>{plan.months}</strong>
-                </p>
-
-                <p>
-                  <span>Members</span>
-                  <strong>{plan.members}</strong>
-                </p>
+              <div className="chit-plan-image">
+                <img src={plan.image} alt={plan.title} />
+                <span className="chit-plan-tag">
+                  {plan.months}
+                </span>
               </div>
 
-              <button
-                onClick={() => setSelectedPlan(plan)}
-              >
-                View Details →
-              </button>
+              <div className="chit-plan-content">
 
+                <h2>{plan.title}</h2>
+
+                <h1>{plan.amount}</h1>
+
+                <div className="chit-plan-info">
+                  <p>
+                    <span>Monthly Installment</span>
+                    <strong>{plan.installment}</strong>
+                  </p>
+
+                  <p>
+                    <span>Duration</span>
+                    <strong>{plan.months}</strong>
+                  </p>
+
+                  <p>
+                    <span>Members</span>
+                    <strong>{plan.members}</strong>
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setSelectedPlan(plan)}
+                >
+                  View Details →
+                </button>
+
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        ) : (
+          <p>No chit plans available.</p>
+        )}
 
       </div>
+
+      {/* PLAN DETAILS MODAL */}
 
       {selectedPlan && (
         <div className="chit-modal">
@@ -133,3 +135,4 @@ function ChitPlans() {
 }
 
 export default ChitPlans;
+

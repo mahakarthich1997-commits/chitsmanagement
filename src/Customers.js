@@ -4,24 +4,15 @@ import "./Customers.css";
 
 function Customers() {
 
-  const [customers, setCustomers] = useState([
-    {
-      id: 1,
-      name: "Karthick",
-      phone: "9626175311",
-      email: "karthick@gmail.com",
-      plan: "₹1,00,000",
-      status: "Active"
-    },
-    {
-      id: 2,
-      name: "Arun Kumar",
-      phone: "9876543210",
-      email: "arun@gmail.com",
-      plan: "₹2,00,000",
-      status: "Active"
+  // Load customers from localStorage
+  const [customers, setCustomers] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("customers");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
     }
-  ]);
+  });
 
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -35,6 +26,13 @@ function Customers() {
     status: "Active"
   });
 
+  // Save customers in localStorage
+  const saveCustomers = (data) => {
+    localStorage.setItem("customers", JSON.stringify(data));
+    setCustomers(data);
+  };
+
+  // Input change
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -42,25 +40,41 @@ function Customers() {
     });
   };
 
+  // Add or update customer
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (editId) {
-      setCustomers(customers.map((customer) =>
+    if (editId !== null) {
+
+      const updatedData = customers.map((customer) =>
         customer.id === editId
-          ? { ...formData, id: editId }
+          ? { ...customer, ...formData }
           : customer
-      ));
+      );
+
+      saveCustomers(updatedData);
+
+      alert("Customer updated successfully!");
+
     } else {
-      setCustomers([
-        ...customers,
-        {
-          ...formData,
-          id: Date.now()
-        }
-      ]);
+
+      const newCustomer = {
+        id: Date.now(),
+        ...formData
+      };
+
+      const updatedData = [...customers, newCustomer];
+
+      saveCustomers(updatedData);
+
+      alert("Customer added successfully!");
     }
 
+    resetForm();
+  };
+
+  // Reset form
+  const resetForm = () => {
     setFormData({
       name: "",
       phone: "",
@@ -73,20 +87,35 @@ function Customers() {
     setShowForm(false);
   };
 
+  // Edit customer
   const handleEdit = (customer) => {
-    setFormData(customer);
+    setFormData({
+      name: customer.name,
+      phone: customer.phone,
+      email: customer.email,
+      plan: customer.plan,
+      status: customer.status
+    });
+
     setEditId(customer.id);
     setShowForm(true);
   };
 
+  // Delete customer
   const handleDelete = (id) => {
     if (window.confirm("Are you sure you want to delete?")) {
-      setCustomers(customers.filter((customer) =>
-        customer.id !== id
-      ));
+
+      const updatedData = customers.filter(
+        (customer) => customer.id !== id
+      );
+
+      saveCustomers(updatedData);
+
+      alert("Customer deleted successfully!");
     }
   };
 
+  // Search customers
   const filteredCustomers = customers.filter((customer) =>
     customer.name.toLowerCase().includes(search.toLowerCase()) ||
     customer.phone.includes(search)
@@ -104,14 +133,7 @@ function Customers() {
         <button
           className="add-customer-btn"
           onClick={() => {
-            setFormData({
-              name: "",
-              phone: "",
-              email: "",
-              plan: "",
-              status: "Active"
-            });
-            setEditId(null);
+            resetForm();
             setShowForm(true);
           }}
         >
@@ -174,6 +196,7 @@ function Customers() {
             </thead>
 
             <tbody>
+
               {filteredCustomers.map((customer, index) => (
                 <tr key={customer.id}>
 
@@ -238,7 +261,7 @@ function Customers() {
           >
 
             <h2>
-              {editId ? "Edit Customer" : "Add New Customer"}
+              {editId !== null ? "Edit Customer" : "Add New Customer"}
             </h2>
 
             <input
@@ -291,12 +314,12 @@ function Customers() {
             <div className="customer-form-buttons">
 
               <button type="submit">
-                {editId ? "Update Customer" : "Save Customer"}
+                {editId !== null ? "Update Customer" : "Save Customer"}
               </button>
 
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
+                onClick={resetForm}
               >
                 Cancel
               </button>

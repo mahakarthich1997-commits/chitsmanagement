@@ -5,14 +5,15 @@ import "./Reports.css";
 function Reports() {
   const [reportMonth, setReportMonth] = useState("All");
 
-  const payments = [
-    { id: 1, name: "Karthick", amount: 5000, month: "January", status: "Paid" },
-    { id: 2, name: "Arun Kumar", amount: 3000, month: "January", status: "Pending" },
-    { id: 3, name: "Ramesh", amount: 5000, month: "February", status: "Paid" },
-    { id: 4, name: "Priya", amount: 4000, month: "February", status: "Paid" },
-    { id: 5, name: "Suresh", amount: 2000, month: "March", status: "Pending" },
-    { id: 6, name: "Divya", amount: 6000, month: "March", status: "Paid" }
-  ];
+  // Get payments from localStorage
+  const [payments] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("payments");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
+    }
+  });
 
   const filteredPayments =
     reportMonth === "All"
@@ -21,11 +22,11 @@ function Reports() {
 
   const totalCollection = filteredPayments
     .filter((item) => item.status === "Paid")
-    .reduce((total, item) => total + item.amount, 0);
+    .reduce((total, item) => total + Number(item.amount || 0), 0);
 
   const pendingAmount = filteredPayments
     .filter((item) => item.status === "Pending")
-    .reduce((total, item) => total + item.amount, 0);
+    .reduce((total, item) => total + Number(item.amount || 0), 0);
 
   const paidCount = filteredPayments.filter(
     (item) => item.status === "Paid"
@@ -38,7 +39,7 @@ function Reports() {
   const monthlyData = ["January", "February", "March"].map((month) => {
     const total = payments
       .filter((item) => item.month === month && item.status === "Paid")
-      .reduce((sum, item) => sum + item.amount, 0);
+      .reduce((sum, item) => sum + Number(item.amount || 0), 0);
 
     return { month, total };
   });
@@ -131,18 +132,24 @@ function Reports() {
           </thead>
 
           <tbody>
-            {filteredPayments.map((item) => (
-              <tr key={item.id}>
-                <td>{item.name}</td>
-                <td>{item.month}</td>
-                <td>₹{item.amount.toLocaleString("en-IN")}</td>
-                <td>
-                  <span className={item.status === "Paid" ? "paid" : "pending"}>
-                    {item.status}
-                  </span>
-                </td>
+            {filteredPayments.length > 0 ? (
+              filteredPayments.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.name}</td>
+                  <td>{item.month}</td>
+                  <td>₹{Number(item.amount || 0).toLocaleString("en-IN")}</td>
+                  <td>
+                    <span className={item.status === "Paid" ? "paid" : "pending"}>
+                      {item.status}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="4">No payment records found</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>

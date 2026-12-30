@@ -1,4 +1,5 @@
 
+
 import React, { useState } from "react";
 import "./Login.css";
 
@@ -16,11 +17,31 @@ function Login({ onLogin }) {
       return;
     }
 
-    if (username === "admin" && password === "admin123") {
-      localStorage.setItem("adminLoggedIn", "true");
-      onLogin();
-    } else {
-      setError("Invalid username or password");
+    try {
+      setError("");
+
+      // GET USERS FROM LOCAL STORAGE
+      const users = JSON.parse(
+        localStorage.getItem("users") || "[]"
+      );
+
+      // CHECK LOGIN DETAILS
+      const loggedUser = users.find(
+        (user) =>
+          user.username === username &&
+          user.password === password
+      );
+
+      if (loggedUser) {
+        localStorage.setItem("adminLoggedIn", "true");
+        onLogin();
+      } else {
+        setError("Invalid username or password");
+      }
+
+    } catch (error) {
+      console.error("Login error:", error);
+      setError("Unable to login. Please try again.");
     }
   };
 
@@ -63,6 +84,7 @@ function Login({ onLogin }) {
             />
 
             <label>Password</label>
+
             <div className="password-box">
               <input
                 type={showPassword ? "text" : "password"}
@@ -76,9 +98,14 @@ function Login({ onLogin }) {
               </span>
             </div>
 
-            {error && <p className="login-error">{error}</p>}
+            {error && (
+              <p className="login-error">{error}</p>
+            )}
 
-            <button type="submit" className="login-button">
+            <button
+              type="submit"
+              className="login-button"
+            >
               Login to Dashboard →
             </button>
           </form>
@@ -94,3 +121,4 @@ function Login({ onLogin }) {
 }
 
 export default Login;
+

@@ -1,17 +1,17 @@
+
+
 import React, { useState } from "react";
 import "./ExtraModules.css";
 
 function Auction() {
-  const [auctions, setAuctions] = useState([
-    {
-      id: 1,
-      group: "Gold Chit",
-      date: "2026-12-20",
-      winner: "Arun Kumar",
-      bid: 15000,
-      status: "Completed"
+  const [auctions, setAuctions] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("auctions");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
     }
-  ]);
+  });
 
   const [form, setForm] = useState({
     group: "",
@@ -20,6 +20,13 @@ function Auction() {
     bid: ""
   });
 
+  // SAVE AUCTIONS
+  const saveAuctions = (data) => {
+    localStorage.setItem("auctions", JSON.stringify(data));
+    setAuctions(data);
+  };
+
+  // ADD AUCTION
   const addAuction = (e) => {
     e.preventDefault();
 
@@ -28,21 +35,50 @@ function Auction() {
       return;
     }
 
-    setAuctions([
-      ...auctions,
-      {
-        ...form,
+    try {
+      const newAuction = {
         id: Date.now(),
+        ...form,
         bid: Number(form.bid),
         status: "Completed"
-      }
-    ]);
+      };
 
-    setForm({ group: "", date: "", winner: "", bid: "" });
+      const updatedAuctions = [...auctions, newAuction];
+
+      saveAuctions(updatedAuctions);
+
+      setForm({
+        group: "",
+        date: "",
+        winner: "",
+        bid: ""
+      });
+
+      alert("Auction added successfully!");
+
+    } catch (error) {
+      console.error("Error adding auction:", error);
+      alert("Unable to add auction");
+    }
   };
 
+  // DELETE AUCTION
   const deleteAuction = (id) => {
-    setAuctions(auctions.filter((item) => item.id !== id));
+    if (window.confirm("Delete this auction?")) {
+      try {
+        const updatedAuctions = auctions.filter(
+          (item) => item.id !== id
+        );
+
+        saveAuctions(updatedAuctions);
+
+        alert("Auction deleted successfully!");
+
+      } catch (error) {
+        console.error("Error deleting auction:", error);
+        alert("Unable to delete auction");
+      }
+    }
   };
 
   return (
@@ -54,26 +90,38 @@ function Auction() {
         <input
           placeholder="Chit Group Name"
           value={form.group}
-          onChange={(e) => setForm({ ...form, group: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, group: e.target.value })
+          }
+          required
         />
 
         <input
           type="date"
           value={form.date}
-          onChange={(e) => setForm({ ...form, date: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, date: e.target.value })
+          }
+          required
         />
 
         <input
           placeholder="Winner Name"
           value={form.winner}
-          onChange={(e) => setForm({ ...form, winner: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, winner: e.target.value })
+          }
+          required
         />
 
         <input
           type="number"
           placeholder="Bid Amount"
           value={form.bid}
-          onChange={(e) => setForm({ ...form, bid: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, bid: e.target.value })
+          }
+          required
         />
 
         <button type="submit">Add Auction</button>
@@ -95,23 +143,35 @@ function Auction() {
           </thead>
 
           <tbody>
-            {auctions.map((item) => (
-              <tr key={item.id}>
-                <td>{item.group}</td>
-                <td>{item.date}</td>
-                <td>{item.winner}</td>
-                <td>₹{item.bid.toLocaleString("en-IN")}</td>
-                <td><span className="status-success">{item.status}</span></td>
-                <td>
-                  <button
-                    className="delete-btn"
-                    onClick={() => deleteAuction(item.id)}
-                  >
-                    Delete
-                  </button>
-                </td>
+            {auctions.length > 0 ? (
+              auctions.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.group}</td>
+                  <td>{item.date}</td>
+                  <td>{item.winner}</td>
+                  <td>
+                    ₹{Number(item.bid).toLocaleString("en-IN")}
+                  </td>
+                  <td>
+                    <span className="status-success">
+                      {item.status}
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      className="delete-btn"
+                      onClick={() => deleteAuction(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="6">No auctions found</td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
@@ -120,3 +180,4 @@ function Auction() {
 }
 
 export default Auction;
+

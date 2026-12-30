@@ -1,23 +1,17 @@
+
+
 import React, { useState } from "react";
 import "./ExtraModules.css";
 
 function DueReminder() {
-  const [reminders, setReminders] = useState([
-    {
-      id: 1,
-      customer: "Arun Kumar",
-      amount: 5000,
-      dueDate: "2026-12-28",
-      status: "Pending"
-    },
-    {
-      id: 2,
-      customer: "Karthick",
-      amount: 3000,
-      dueDate: "2026-12-20",
-      status: "Pending"
+  const [reminders, setReminders] = useState(() => {
+    try {
+      const savedData = localStorage.getItem("dueReminders");
+      return savedData ? JSON.parse(savedData) : [];
+    } catch (error) {
+      return [];
     }
-  ]);
+  });
 
   const [form, setForm] = useState({
     customer: "",
@@ -25,6 +19,13 @@ function DueReminder() {
     dueDate: ""
   });
 
+  // Save reminders in localStorage
+  const saveReminders = (data) => {
+    localStorage.setItem("dueReminders", JSON.stringify(data));
+    setReminders(data);
+  };
+
+  // ADD REMINDER
   const addReminder = (e) => {
     e.preventDefault();
 
@@ -33,31 +34,67 @@ function DueReminder() {
       return;
     }
 
-    setReminders([
-      ...reminders,
-      {
-        ...form,
+    try {
+      const newReminder = {
         id: Date.now(),
+        ...form,
         amount: Number(form.amount),
         status: "Pending"
-      }
-    ]);
+      };
 
-    setForm({ customer: "", amount: "", dueDate: "" });
+      const updatedReminders = [...reminders, newReminder];
+
+      saveReminders(updatedReminders);
+
+      setForm({
+        customer: "",
+        amount: "",
+        dueDate: ""
+      });
+
+      alert("Reminder added successfully!");
+
+    } catch (error) {
+      console.error("Error adding reminder:", error);
+      alert("Unable to add reminder");
+    }
   };
 
+  // MARK AS PAID
   const markPaid = (id) => {
-    setReminders(
-      reminders.map((item) =>
-        item.id === id ? { ...item, status: "Paid" } : item
-      )
-    );
+    try {
+      const updatedReminders = reminders.map((item) =>
+        item.id === id
+          ? { ...item, status: "Paid" }
+          : item
+      );
+
+      saveReminders(updatedReminders);
+
+    } catch (error) {
+      console.error("Error updating reminder:", error);
+      alert("Unable to update payment status");
+    }
   };
 
+  // DELETE REMINDER
   const deleteReminder = (id) => {
-    setReminders(reminders.filter((item) => item.id !== id));
+    if (window.confirm("Delete this reminder?")) {
+      try {
+        const updatedReminders = reminders.filter(
+          (item) => item.id !== id
+        );
+
+        saveReminders(updatedReminders);
+
+      } catch (error) {
+        console.error("Error deleting reminder:", error);
+        alert("Unable to delete reminder");
+      }
+    }
   };
 
+  // CALCULATE REMINDER STATUS
   const getStatus = (item) => {
     if (item.status === "Paid") return "Paid";
 
@@ -78,20 +115,30 @@ function DueReminder() {
         <input
           placeholder="Customer Name"
           value={form.customer}
-          onChange={(e) => setForm({ ...form, customer: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, customer: e.target.value })
+          }
+          required
         />
 
         <input
           type="number"
           placeholder="Due Amount"
           value={form.amount}
-          onChange={(e) => setForm({ ...form, amount: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, amount: e.target.value })
+          }
+          min="1"
+          required
         />
 
         <input
           type="date"
           value={form.dueDate}
-          onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
+          onChange={(e) =>
+            setForm({ ...form, dueDate: e.target.value })
+          }
+          required
         />
 
         <button type="submit">Add Reminder</button>
@@ -112,42 +159,56 @@ function DueReminder() {
           </thead>
 
           <tbody>
-            {reminders.map((item) => {
-              const status = getStatus(item);
+            {reminders.length > 0 ? (
+              reminders.map((item) => {
+                const status = getStatus(item);
 
-              return (
-                <tr key={item.id}>
-                  <td>{item.customer}</td>
-                  <td>₹{item.amount.toLocaleString("en-IN")}</td>
-                  <td>{item.dueDate}</td>
-                  <td>
-                    <span className={
-                      status === "Paid"
-                        ? "status-success"
-                        : status === "Overdue"
-                        ? "status-danger"
-                        : "status-pending"
-                    }>
-                      {status}
-                    </span>
-                  </td>
-                  <td>
-                    {status !== "Paid" && (
-                      <button onClick={() => markPaid(item.id)}>
-                        Mark Paid
+                return (
+                  <tr key={item.id}>
+                    <td>{item.customer}</td>
+
+                    <td>
+                      ₹{Number(item.amount).toLocaleString("en-IN")}
+                    </td>
+
+                    <td>{item.dueDate}</td>
+
+                    <td>
+                      <span
+                        className={
+                          status === "Paid"
+                            ? "status-success"
+                            : status === "Overdue"
+                            ? "status-danger"
+                            : "status-pending"
+                        }
+                      >
+                        {status}
+                      </span>
+                    </td>
+
+                    <td>
+                      {status !== "Paid" && (
+                        <button onClick={() => markPaid(item.id)}>
+                          Mark Paid
+                        </button>
+                      )}
+
+                      <button
+                        className="delete-btn"
+                        onClick={() => deleteReminder(item.id)}
+                      >
+                        Delete
                       </button>
-                    )}
-
-                    <button
-                      className="delete-btn"
-                      onClick={() => deleteReminder(item.id)}
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
+                    </td>
+                  </tr>
+                );
+              })
+            ) : (
+              <tr>
+                <td colSpan="5">No reminders available</td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -156,3 +217,4 @@ function DueReminder() {
 }
 
 export default DueReminder;
+
